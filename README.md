@@ -6,6 +6,14 @@ This project implements a quantitative trading framework using Hidden Markov Mod
 
 The system uses macro and asset-based indicators such as SPY returns, volatility, VIX changes, Gold (GLD), and Treasury Bonds (TLT) to identify latent market states and evaluate strategy performance against benchmark portfolios.
 
+The notebook includes:
+- Hidden Markov Model regime detection
+- Walk-forward validation
+- Dynamic allocation strategy
+- Benchmark backtesting
+- Equity curve visualization
+- Performance tear sheet analytics
+
 ---
 
 # Project Architecture
@@ -14,15 +22,23 @@ The system uses macro and asset-based indicators such as SPY returns, volatility
 
 ### 1. Hidden Markov Model (HMM)
 
-A Gaussian Hidden Markov Model was selected because financial markets exhibit hidden latent states that cannot be directly observed. HMMs are well-suited for:
+A Gaussian Hidden Markov Model was selected because financial markets exhibit hidden latent states that cannot be directly observed.
+
+HMMs are well-suited for:
 - Regime detection
 - Sequential time-series modeling
 - Probabilistic state transitions
+- Financial market state inference
 
 The model identifies hidden regimes such as:
 - Bull Market
 - Bear Market
-- Crisis/High Volatility
+- High Volatility / Crisis Regimes
+
+The transition probability matrix (`model.transmat_`) is analyzed to understand:
+- Regime persistence
+- Transition likelihoods
+- Market state dynamics
 
 ---
 
@@ -34,7 +50,7 @@ The following features were selected to capture market structure and macro behav
 |---|---|
 | SPY Returns | Market direction |
 | Rolling Volatility | Risk regime detection |
-| VIX Change | Fear/uncertainty indicator |
+| VIX Change | Fear and uncertainty indicator |
 | GLD Returns | Flight-to-safety behavior |
 | TLT Returns | Bond market reaction |
 
@@ -55,13 +71,13 @@ Robust scaling improves model stability during crisis periods.
 
 ### 4. Dynamic Allocation Strategy
 
-Portfolio exposure changes depending on detected regimes:
+Portfolio exposure changes depending on detected regimes.
 
-| Regime | Allocation |
+| Regime | Allocation Logic |
 |---|---|
 | Bull | Higher SPY exposure |
 | Bear | Defensive positioning |
-| Crisis | Increased bond allocation |
+| Crisis / Neutral | Increased bond and gold allocation |
 
 This improves:
 - Risk-adjusted returns
@@ -70,7 +86,24 @@ This improves:
 
 ---
 
-### 5. Benchmark Comparison
+### 5. Walk-Forward Validation
+
+To reduce overfitting and improve robustness, the project implements walk-forward validation using rolling training and testing windows.
+
+Workflow:
+- Train HMM on rolling historical windows
+- Predict unseen future regimes
+- Refit periodically
+- Aggregate out-of-sample predictions
+
+This improves:
+- Generalization
+- Robustness
+- Realistic evaluation
+
+---
+
+### 6. Benchmark Comparison
 
 The strategy is evaluated against:
 - Buy & Hold SPY
@@ -80,8 +113,15 @@ Performance metrics include:
 - CAGR
 - Volatility
 - Sharpe Ratio
+- Sortino Ratio
 - Maximum Drawdown
 - Calmar Ratio
+- Win Rate
+- Profit Factor
+- Alpha
+- Beta
+- Information Ratio
+- Portfolio Turnover
 
 ---
 
@@ -90,22 +130,26 @@ Performance metrics include:
 ```text
 regime-shift/
 │
-├── analysis.ipynb
-├── README.md
-├── requirements.txt
+├── notebook/
+│   └── regime-strategy.ipynb
+│
 ├── data/
-└── notebooks/
+├── README.md
+└── requirements.txt
+```
 
-## Installation
+---
 
-### Clone the Repository
+# Installation
+
+## Clone the Repository
 
 ```bash
 git clone https://github.com/your-username/regime-shift.git
 cd regime-shift
 ```
 
-### Install Dependencies
+## Install Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -115,16 +159,16 @@ pip install -r requirements.txt
 
 # Running the Project
 
-### Launch Jupyter Notebook
+## Launch Jupyter Notebook
 
 ```bash
 jupyter notebook
 ```
 
-### Open Notebook
+## Open Notebook
 
 ```text
-analysis.ipynb
+notebook/regime-strategy.ipynb
 ```
 
 Run all notebook cells sequentially.
@@ -194,12 +238,27 @@ regime_data[["Regime"]].head()
 
 ---
 
-## 5. Backtesting Test
+## 5. Walk-Forward Validation Test
+
+Verify rolling out-of-sample regime predictions:
+
+```python
+walk_forward_df.head()
+```
+
+### Expected Output
+- Predicted regime labels
+- Rolling out-of-sample predictions
+- Multiple validation windows
+
+---
+
+## 6. Backtesting Test
 
 Verify strategy outputs:
 
 ```python
-strategy_returns.head()
+portfolio_returns.head()
 ```
 
 ### Expected Output
@@ -208,7 +267,7 @@ strategy_returns.head()
 
 ---
 
-## 6. Performance Metrics Test
+## 7. Performance Metrics Test
 
 Run evaluation metrics:
 
@@ -220,8 +279,12 @@ comparison
 - CAGR
 - Volatility
 - Sharpe Ratio
+- Sortino Ratio
 - Max Drawdown
 - Calmar Ratio
+- Turnover
+- Alpha/Beta
+- Information Ratio
 
 ---
 
@@ -271,9 +334,10 @@ yfinance
 To reproduce results:
 
 1. Install exact dependencies
-2. Use same notebook order
+2. Use same notebook execution order
 3. Keep identical random seed
 4. Use same date range
+5. Execute all cells sequentially
 
 ---
 
@@ -284,10 +348,11 @@ The strategy achieved:
 - Lower volatility
 - Lower maximum drawdown
 - Better downside protection
+- Improved risk-adjusted returns
 
 ---
 
-## Example Comparison
+# Example Comparison
 
 | Metric | Regime Strategy | SPY |
 |---|---|---|
@@ -300,12 +365,12 @@ The strategy achieved:
 # Future Improvements
 
 Potential upgrades:
-- Walk-forward validation
 - Regime probability weighting
 - Transaction cost modeling
 - Multi-asset optimization
 - Deep learning regime models
 - Macro-economic indicators
+- Reinforcement learning allocation systems
 
 ---
 
